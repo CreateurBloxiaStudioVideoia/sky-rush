@@ -1,0 +1,16 @@
+{
+  "appId": "com.bloxiastudio.skyrush",
+  "appName": "Sky Rush",
+  "webDir": "www",
+  "backgroundColor": "#e9a46a",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#e9a46a"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}

@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .big{min-height:58px;padding:12px 32px;border-radius:16px;background:var(--g);color:var(--ink);font-size:25px;box-shadow:0 6px 0 #b8860b;margin:8px 5px 0}
 .big.alt{background:var(--cream);box-shadow:0 6px 0 #a08a70;font-size:21px}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #b8860b}
-.big:focus-visible,.lv:focus-visible,#jb:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.big:focus-visible,.lv:focus-visible,#jb:focus-visible,.big:focus,.lv:focus{outline:4px solid #fff;outline-offset:3px}
 .lvs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
 @media (max-width:560px){.lvs{grid-template-columns:repeat(4,1fr)}}
 .lv{min-height:62px;border-radius:14px;background:var(--cream);color:var(--ink);font-size:24px;box-shadow:0 4px 0 #a08a70;padding:4px}
@@ -148,6 +148,8 @@ const TXT={
  tip1t:['Joystick à gauche pour courir · glisse à droite pour la caméra · SAUT pour sauter','Left stick to run · drag on the right for the camera · JUMP to jump'],
  tip2:['Les dalles vertes sauvegardent ta progression','Green pads save your progress'],
  kDesk:['<b>ZQSD / ↑←↓→</b><span>courir</span><b>Espace</b><span>sauter</span><b>Souris</b><span>caméra (clic pour la capturer)</span><b>Échap · M</b><span>pause · son</span>','<b>WASD / arrows</b><span>run</span><b>Space</b><span>jump</span><b>Mouse</b><span>camera (click to capture it)</span><b>Esc · M</b><span>pause · sound</span>'],
+ padOn:['🎮 Manette connectée','🎮 Controller connected'],
+ kPad:['<b>Stick gauche</b><span>courir</span><b>Stick droit</b><span>caméra</span><b>A / ✕</b><span>sauter</span><b>Start</b><span>pause</span><b>Menus</b><span>croix pour choisir · A pour valider · B pour revenir</span>','<b>Left stick</b><span>run</span><b>Right stick</b><span>camera</span><b>A / ✕</b><span>jump</span><b>Start</b><span>pause</span><b>Menus</b><span>D-pad to choose · A to confirm · B to go back</span>'],
  kTouch:['<b>Gauche</b><span>joystick pour courir</span><b>Droite</b><span>glisser pour la caméra</span><b>SAUT</b><span>sauter</span>','<b>Left</b><span>joystick to run</span><b>Right</b><span>drag for the camera</span><b>JUMP</b><span>jump</span>']};
 const tr=(k,...a)=>(TXT[k]?TXT[k][LI]:k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 document.documentElement.lang=LI?'en':'fr';document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=tr(e.dataset.t));
@@ -295,6 +297,7 @@ function step(dt){
  // --- commandes : déplacement relatif à la caméra
  let ix=0,iz=0;if(K.KeyW||K.KeyZ||K.ArrowUp)iz-=1;if(K.KeyS||K.ArrowDown)iz+=1;if(K.KeyA||K.KeyQ||K.ArrowLeft)ix-=1;if(K.KeyD||K.ArrowRight)ix+=1;
  if(stick){const m=Math.hypot(stick.dx,stick.dy);if(m>8){ix=stick.dx/Math.max(m,50);iz=stick.dy/Math.max(m,50)}}
+ if(PAD.on){const m=Math.hypot(PAD.lx,PAD.ly);if(m>.18){ix=PAD.lx;iz=PAD.ly}}
  if(window.__ai){const a=window.__ai(P,G);ix=a.ix;iz=a.iz;if(a.jump)jumpPress=true}
  const im=Math.hypot(ix,iz);if(im>1){ix/=im;iz/=im}
  const fx=-Math.sin(G.yaw),fz=-Math.cos(G.yaw),rx=Math.cos(G.yaw),rz=-Math.sin(G.yaw);
@@ -367,6 +370,28 @@ cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 $('jb').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();au();jumpPress=true},{passive:false});$('jb').addEventListener('mousedown',()=>jumpPress=true);
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&G.run&&!G.pause&&!G.done&&!TOUCH&&G.started)tp()});
 
+// ================================================================ manette (API Gamepad : Xbox, PlayStation, la plupart des manettes)
+const PAD={on:false,lx:0,ly:0,prev:[],navT:0};
+addEventListener('gamepadconnected',()=>{PAD.on=true;flash(tr('padOn'),1400);$('keys').innerHTML=tr('kPad');$('jb').hidden=true;au()});
+addEventListener('gamepaddisconnected',()=>{PAD.on=[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g);if(!PAD.on)$('keys').innerHTML=tr(TOUCH?'kTouch':'kDesk')});
+function overlayButtons(){const ov=['ovP','ovE','ovM'].map($).find(o=>!o.hidden);if(!ov)return [];return [...ov.querySelectorAll('button')].filter(b=>!b.disabled&&!b.hidden&&b.offsetParent)}
+function padNav(dx,dy){const bs=overlayButtons();if(!bs.length)return;let cur=document.activeElement;if(!bs.includes(cur)){bs[0].focus();return}
+ const a=cur.getBoundingClientRect(),ax=a.x+a.width/2,ay=a.y+a.height/2;let best=null,bd=1e9;
+ for(const b of bs){if(b===cur)continue;const r=b.getBoundingClientRect(),vx=r.x+r.width/2-ax,vy=r.y+r.height/2-ay;const along=vx*dx+vy*dy;if(along<=4)continue;const d=along+Math.abs(vx*dy-vy*dx)*2.5;if(d<bd){bd=d;best=b}}
+ if(best)best.focus()}
+function pollPad(dt){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected):null;if(!gp){PAD.lx=PAD.ly=0;return}PAD.on=true;
+ const ax=i=>Math.abs(gp.axes[i]||0)>.15?gp.axes[i]:0,btn=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),press=i=>btn(i)&&!PAD.prev[i];
+ PAD.lx=ax(0);PAD.ly=ax(1);const rx=ax(2),ry=ax(3);
+ const inGame=G.run&&!G.pause&&!G.done;
+ if(inGame){G.yaw-=rx*2.6*dt;G.pitch=cl(G.pitch+ry*1.8*dt,-.25,1.25);if(press(0)){au();jumpPress=true}if(press(9))tp()}
+ else{ // menus
+  {const bs=overlayButtons();if(bs.length&&!bs.includes(document.activeElement)){const lv=bs.filter(b=>b.dataset.l);(lv.length?lv[lv.length-1]:bs[0]).focus()}}
+  const dx=(btn(15)?1:0)-(btn(14)?1:0)||(Math.abs(PAD.lx)>.5?Math.sign(PAD.lx):0),dy=(btn(13)?1:0)-(btn(12)?1:0)||(Math.abs(PAD.ly)>.5?Math.sign(PAD.ly):0);
+  PAD.navT-=dt;if((dx||dy)&&PAD.navT<=0){padNav(dx,dy);PAD.navT=.22}else if(!dx&&!dy)PAD.navT=0;
+  if(press(0)){au();const bs=overlayButtons();const b=bs.includes(document.activeElement)?document.activeElement:bs[0];if(b)b.click()}
+  if(press(1)||press(9)){if(G.pause)tp();else if(!$('ovE').hidden)$('bMenu').click()}}
+ PAD.prev=gp.buttons.map(b=>b.pressed)}
+
 // ================================================================ sons
 let A=null,MG,MU,SX,NZ,mT=null;
 function au(){if(!A){try{A=new (window.AudioContext||window.webkitAudioContext)();const cp=A.createDynamicsCompressor();MG=A.createGain();MG.connect(cp).connect(A.destination);MU=A.createGain();MU.gain.value=.4;SX=A.createGain();SX.gain.value=.9;MU.connect(MG);SX.connect(MG);
@@ -397,7 +422,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.run&&!G.
 buildLevel(1);P.copy(LEVEL.start);menu();PFX.loadStop();
 let last=performance.now();
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!window.__manual)tick(dt);requestAnimationFrame(loop)}
-function tick(dt){T_LAVA.offset.x+=dt*.01;T_LAVA.offset.y+=dt*.006;
+function tick(dt){pollPad(dt);T_LAVA.offset.x+=dt*.01;T_LAVA.offset.y+=dt*.006;
  if(G.run&&!G.pause)step(dt);else if(!G.run){G.yaw+=dt*.12;G.anim+=dt}
  stepSparks(dt);animHero(dt);updateCam(dt);if(!window.__norender)ren.render(scene,cam)}
 requestAnimationFrame(loop);

@@ -1,0 +1,21 @@
+{
+  "name": "sky-rush",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sky Rush - jeu de parkour en cubes (Android, Web)",
+  "scripts": {
+    "serve": "npx http-server www -p 8080 -c-1",
+    "sync": "npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
