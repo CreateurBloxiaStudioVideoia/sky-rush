@@ -7,7 +7,7 @@ Jeu de parkour en cubes, en 3D dans le navigateur (three.js) : cours et saute de
 
 - 12 niveaux, points de sauvegarde, gemmes, chrono et 1 à 3 étoiles
 - Ordinateur (clavier + souris **ou manette**) et mobile (joystick tactile)
-- Application Android (APK) fabriquée automatiquement : onglet **Actions** → « Android » → *Artifacts* → `SkyRush-APK`
+- **Application Android (APK)** : https://github.com/CreateurBloxiaStudioVideoia/sky-rush/releases/latest/download/SkyRush.apk
 - Français / English
 - SDK intégrés : CrazyGames, Playgama, GameDistribution, GameMonetize
 
