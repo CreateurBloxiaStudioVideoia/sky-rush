@@ -1,0 +1,25 @@
+name: Portails web
+# Fabrique les zips CrazyGames, Playgama, GameDistribution, GameMonetize, itch.io
+# et la version CrazyGames « un seul fichier » à chaque mise à jour.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fabriquer les zips
+        env:
+          SR_GD_ID: ${{ vars.SR_GD_ID }}
+          SR_GM_ID: ${{ vars.SR_GM_ID }}
+        run: |
+          bash scripts/build-portals.sh portails
+          python3 scripts/build-single.py portails/crazygames portails/SkyRush-crazygames-1-fichier/index.html
+      - uses: actions/upload-artifact@v5
+        with:
+          name: SkyRush-portails
+          path: |
+            portails/*.zip
+            portails/SkyRush-crazygames-1-fichier/index.html
