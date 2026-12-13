@@ -1,6 +1,6 @@
 {
   "name": "sky-rush",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Sky Rush - jeu de parkour en cubes (Android, Web)",
   "scripts": {
@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
-    "@capacitor/core": "^8.0.0"
+    "@capacitor/core": "^8.0.0",
+    "cordova-plugin-purchase": "^13.20.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
