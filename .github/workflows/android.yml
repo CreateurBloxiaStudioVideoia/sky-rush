@@ -57,7 +57,10 @@ jobs:
           KS_B64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
         run: |
-          echo "$KS_B64" | base64 -d > upload.jks
+          # on retire les espaces / retours à la ligne copiés par erreur
+          KS_PASS="$(printf '%s' "$KS_PASS" | tr -d '[:space:]')"
+          printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > upload.jks
+          keytool -list -keystore upload.jks -storepass "$KS_PASS" >/dev/null || { echo "::error::Mot de passe ou clé incorrects (UPLOAD_KEYSTORE_PASSWORD / UPLOAD_KEYSTORE_BASE64), longueur du mot de passe reçu : ${#KS_PASS} (attendu : 24)"; exit 1; }
           jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$KS_PASS" -keypass "$KS_PASS" android/app/build/outputs/bundle/release/app-release.aab upload
           rm upload.jks
           cp android/app/build/outputs/bundle/release/app-release.aab SkyRush-PlayStore.aab
