@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="msg" class="t"></div><div id="tip" hidden></div><div id="fade"></div>
 
 <div class="ov" id="ovM"><div class="card">
-  <div class="logo t">SKY <span>RUSH</span></div>
+  <div class="logo t" id="mLogo">SKY <span>RUSH</span></div>
   <p class="sub" data-t="intro"></p>
   <div class="tabs" id="tabs"></div>
   <div class="lvs" id="lvs"></div>
@@ -191,6 +191,7 @@ const TXT={
  owned:['✔ ACHETÉ','✔ OWNED'],worn:['✔ portée','✔ worn'],needStars:['⭐ {0}','⭐ {0}'],needPack:['🔒 Pack','🔒 Pack'],
  starsHave:['Tu as ⭐ {0} étoiles','You have ⭐ {0} stars'],starsNeed:['Gagne ⭐ {0} étoiles pour débloquer cette tenue','Earn ⭐ {0} stars to unlock this outfit'],
  packNeed:['Cette tenue fait partie du Pack de tenues et du Pass','This outfit is part of the Outfit Pack and the Pass'],
+ codeAsk:['Code testeur :','Tester code:'],codeOk:['Mode testeur activé : tout est débloqué ✔','Tester mode on: everything unlocked ✔'],codeBad:['Code incorrect','Wrong code'],
  thanks:['Merci pour ton achat ! 🎉','Thanks for your purchase! 🎉'],iapErr:['La boutique n’est pas disponible pour le moment.','The shop is not available right now.'],restored:['Achats restaurés ✔','Purchases restored ✔'],
  voidD:['Dans le vide !','Into the void!'],
  tipJ:['Les trampolines bleus te propulsent très haut !','Blue trampolines launch you sky-high!'],
@@ -501,8 +502,13 @@ $('ovS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.sk){const k=SKINS.find(q=>q.id==b.dataset.sk);if(skinOk(k)){setSkin(k.id);sMsg('');renderShop();const f=$('skins').querySelector('.on');f&&f.focus()}else sMsg(NATIVE&&k.paid?tr('packNeed'):tr('starsNeed',k.stars))}
  else if(b.id=='bSBack')menu();else if(b.id=='bRestore')iapRestore()});
 $('bShop').onclick=()=>{au();openShop()};
+// code testeur caché : toucher 7 fois le logo du menu en moins de 4 secondes
+{let n=0,t0=0;$('mLogo').addEventListener('click',()=>{const now=performance.now();if(now-t0>4000)n=0;if(!n)t0=now;if(++n<7)return;n=0;
+ const c=(window.prompt(tr('codeAsk'))||'').trim().toUpperCase();let h=7;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;
+ if(h===TESTER_H){SV.own.pass=1;SV.own.skins=1;SV.tester=1;save();sfxWin();rLv();flash(tr('codeOk'),2200)}else if(c){flash(tr('codeBad'),1200)}})}
 
 // ================================================================ achats Google Play (application Android uniquement)
+const TESTER_H=370100594;
 const IAP={ready:false,ids:{pass:'skyrush_pass',skins:'skyrush_skins'},price:{pass:'2,99 €',skins:'0,99 €'}};
 function iapInit(){if(!NATIVE)return;const go=()=>{const C=window.CdvPurchase;if(!C||IAP.ready)return;const {store,ProductType,Platform}=C;
   store.register(Object.values(IAP.ids).map(id=>({id,type:ProductType.NON_CONSUMABLE,platform:Platform.GOOGLE_PLAY})));
